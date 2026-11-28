@@ -1,0 +1,15 @@
+version = 1
+SPDX-PackageName = "lora-mailbox"
+SPDX-PackageDownloadLocation = "https://github.com/usimd/lora-mailbox"
+
+# Hardware: schematic, PCB, footprints, housing, renders and documentation.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 usimd"
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+# Firmware, build and CI files. Our own sources also carry SPDX headers.
+[[annotations]]
+path = ["firmware/**", ".github/**"]
+SPDX-FileCopyrightText = "2026 usimd"
+SPDX-License-Identifier = "Apache-2.0"
