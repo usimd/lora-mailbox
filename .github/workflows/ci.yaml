@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2026 usimd
+# SPDX-License-Identifier: Apache-2.0
+
+name: Test and build
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  KICAD_PROJECT: lora-mailbox
+
+jobs:
+  reuse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: fsfe/reuse-action@v6
+
+  # A build-firmware job (usimd/setup-xc-action, XC8, device packs from the
+  # MPLAB project) follows once firmware/ exists, as in water-meter-counter.
+
+  hardware:
+    runs-on: ubuntu-latest
+    # The design files are KiCad 10 format; -full ships the stock symbol and
+    # footprint libraries the library checks in ERC compare against.
+    container:
+      image: kicad/kicad:10.0-full
+      options: --user root
+    steps:
+      - uses: actions/checkout@v6
+
+      # Actions sets HOME=/github/home, which lacks the image's global library
+      # tables; without them ERC flags every stock symbol.
+      - name: Install global library tables
+        run: |
+          mkdir -p "$HOME/.config/kicad/10.0"
+          cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table "$HOME/.config/kicad/10.0/"
+
+      # No PCB yet: ERC only. Add DRC, Gerbers and pick-and-place once the
+      # board exists.
+      - name: ERC
+        run: |
+          mkdir -p dist
+          kicad-cli sch erc --severity-all --exit-code-violations -o dist/erc.rpt "$KICAD_PROJECT.kicad_sch" | tee erc.log
+          {
+            echo "### ERC"
+            echo '```'
+            grep -h "Found" erc.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Export schematic and BOM
+        if: ${{ !cancelled() }}
+        run: |
+          kicad-cli sch export pdf -o "dist/$KICAD_PROJECT-schematic.pdf" "$KICAD_PROJECT.kicad_sch"
+          kicad-cli sch export bom \
+            --fields 'Reference,Value,Footprint,MPN,${QUANTITY},${DNP}' \
+            --labels 'Refs,Value,Footprint,MPN,Qty,DNP' \
+            --group-by 'Value,Footprint,MPN' --ref-range-delimiter '' \
+            -o "dist/$KICAD_PROJECT-bom.csv" "$KICAD_PROJECT.kicad_sch"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: hardware
+          path: dist/
+          if-no-files-found: error
