@@ -1,0 +1,6 @@
+_build/
+build/
+dist/
+out/
+.vscode/*-local.json
+cmake/**/.generated/cmake-hash.json

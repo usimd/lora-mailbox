@@ -1,0 +1,153 @@
+{
+    "version": "1.9",
+    "importedFrom": "./",
+    "propertyGroups": [
+        {
+            "name": "default-XC8",
+            "type": "toolchain",
+            "provider": "microchip.toolchains:xc8@3.10",
+            "properties": {
+                "HI-TECH-COMP.extra-include-directories": [
+                    "\".\"",
+                    "\"../common\""
+                ],
+                "HI-TECH-COMP.asmlist": true,
+                "HI-TECH-COMP.optimization-level": "-O2",
+                "HI-TECH-COMP.optimization-assembler-files": true,
+                "HI-TECH-COMP.tentative-definitions": "-fno-common",
+                "HI-TECH-LINK.input-libraries": [
+                    "m"
+                ],
+                "HI-TECH-LINK.extra-lib-directories": [
+                    "\".\""
+                ],
+                "HI-TECH-LINK.fill-flash-options-how": "0",
+                "HI-TECH-COMP.disable-optimizations": true,
+                "HI-TECH-COMP.favor-optimization-for": "-speed,+space",
+                "HI-TECH-COMP.identifier-length": "255",
+                "HI-TECH-COMP.operation-mode": "free",
+                "HI-TECH-COMP.opt-xc8-compiler-strict_ansi": false,
+                "HI-TECH-COMP.optimization-assembler": true,
+                "HI-TECH-COMP.optimization-invariant-enable": false,
+                "HI-TECH-COMP.optimization-invariant-value": "16",
+                "HI-TECH-COMP.optimization-speed": false,
+                "HI-TECH-COMP.optimization-stable-enable": false,
+                "HI-TECH-COMP.use-iar": false,
+                "HI-TECH-LINK.additional-options-use-response-files": false,
+                "HI-TECH-LINK.clear-bss": true,
+                "HI-TECH-LINK.create-html-files": false,
+                "HI-TECH-LINK.data-model-size-of-double": "32",
+                "HI-TECH-LINK.data-model-size-of-float": "32",
+                "HI-TECH-LINK.link-in-c-library": true,
+                "HI-TECH-LINK.link-in-peripheral-library": false,
+                "XC8-config-global.advanced-elf": true,
+                "XC8-config-global.gcc-opt-driver-new": true,
+                "XC8-config-global.omit-pack-options": false,
+                "XC8-config-global.output-file-format": "-mcof,+elf",
+                "compiler.isolate-each-function": true,
+                "compiler.optimization-level": "-O2",
+                "compiler.place-data-into-section": true,
+                "linker.heap-size": "0",
+                "linker.remove-unused-sections": true,
+                "compiler++.isolate-each-function": true,
+                "compiler++.optimization-level": "-O1"
+            }
+        },
+        {
+            "name": "default-tool",
+            "type": "tool",
+            "properties": {
+                "AutoSelectMemRanges": "auto",
+                "Freeze Peripherals": true,
+                "SecureSegment.SegmentProgramming": "FullChipProgramming",
+                "ToolFirmwareFilePath": "Press to browse for a specific firmware version",
+                "ToolFirmwareOption.UseLatestFirmware": true,
+                "debugoptions.debug-startup": "Use system settings",
+                "debugoptions.reset-behaviour": "Use system settings",
+                "debugoptions.useswbreakpoints": false,
+                "event.recorder.debugger.behavior": "Running",
+                "event.recorder.enabled": false,
+                "hwtoolclock.frcindebug": false,
+                "memories.aux": false,
+                "memories.bootflash": true,
+                "memories.configurationmemory": true,
+                "memories.configurationmemory2": true,
+                "memories.dataflash": true,
+                "memories.eeprom": true,
+                "memories.flashdata": true,
+                "memories.id": true,
+                "memories.instruction.ram": true,
+                "memories.instruction.ram.ranges": "${memories.instruction.ram.ranges}",
+                "memories.programmemory": true,
+                "memories.programmemory.ranges": "0-7fff",
+                "poweroptions.powerenable": false,
+                "programoptions.donoteraseauxmem": false,
+                "programoptions.eraseb4program": true,
+                "programoptions.pgmspeed": "Min",
+                "programoptions.preservedataflash": false,
+                "programoptions.preservedataflash.ranges": "${programoptions.preservedataflash.ranges}",
+                "programoptions.preserveeeprom": false,
+                "programoptions.preserveeeprom.ranges": "0-3ff",
+                "programoptions.preserveprogramrange": false,
+                "programoptions.preserveuserid": false,
+                "programoptions.programcalmem": false,
+                "programoptions.programuserotp": false,
+                "programoptions.testmodeentrymethod": "VDDFirst",
+                "programoptions.usehighvoltageonmclr": false,
+                "programoptions.uselvpprogramming": true,
+                "voltagevalue": "3.3",
+                "programoptions.ledbrightness": "1",
+                "programoptions.pgcconfig": "none",
+                "programoptions.pgcresistor.value": "50",
+                "programoptions.pgdconfig": "none",
+                "programoptions.pgdresistor.value": "50",
+                "bluetoothsetting": "off",
+                "programoptions.pgmentry.voltage": "low"
+            }
+        }
+    ],
+    "fileSets": [
+        {
+            "name": "Project files",
+            "files": [
+                {
+                    "include": "*.c",
+                    "encoding": "ISO-8859-1"
+                },
+                {
+                    "include": "*.h",
+                    "encoding": "ISO-8859-1"
+                },
+                {
+                    "include": "../common/strip_frame.c",
+                    "encoding": "ISO-8859-1"
+                },
+                {
+                    "include": "../common/*.h",
+                    "encoding": "ISO-8859-1"
+                }
+            ]
+        }
+    ],
+    "configurations": [
+        {
+            "name": "default",
+            "id": "",
+            "device": "PIC12LF1552",
+            "imageType": "application",
+            "imagePath": "./out/sensor-strip/default.elf",
+            "toolProperties": "default-tool",
+            "tool": "PICkit 5",
+            "packs": [
+                {
+                    "name": "PIC12-16F1xxx_DFP",
+                    "version": "1.10.270",
+                    "vendor": "Microchip"
+                }
+            ],
+            "fileSet": "Project files",
+            "toolchain": "default-XC8",
+            "includeLegacyMacros": true
+        }
+    ]
+}

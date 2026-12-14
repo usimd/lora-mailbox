@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 env:
+  XC8_VERSION: "3.10"
   KICAD_PROJECT: lora-mailbox
 
 jobs:
@@ -19,8 +20,55 @@ jobs:
       - uses: actions/checkout@v6
       - uses: fsfe/reuse-action@v6
 
-  # A build-firmware job (usimd/setup-xc-action, XC8, device packs from the
-  # MPLAB project) follows once firmware/ exists, as in water-meter-counter.
+  build-firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [sensor-strip, mailbox]
+    defaults:
+      run:
+        working-directory: firmware/${{ matrix.project }}
+    env:
+      PACK_FOLDER: /opt/microchip/packs
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: usimd/setup-xc-action@v1
+        id: xc8
+        with:
+          compiler: xc8
+          version: ${{ env.XC8_VERSION }}
+
+      - name: Download device packs
+        run: |
+          sudo mkdir -p "$PACK_FOLDER"
+          sudo chown "$USER" "$PACK_FOLDER"
+          jq -r '.configurations[] | select(.name=="default") | .packs[] | ("https://packs.download.microchip.com/" + .vendor + "." + .name + "." + .version + ".atpack" + "\n" + .vendor + "/" + .name + "/" + .version)' .vscode/${{ matrix.project }}.mplab.json \
+            | xargs -n2 sh -c 'curl --fail --create-dirs -sSLO --output-dir "$PACK_FOLDER/$1" "$0" && unzip -qq "$PACK_FOLDER/$1"/*.atpack -d "$PACK_FOLDER/$1"'
+
+      - name: Build
+        run: |
+          preset="$(echo '${{ matrix.project }}' | tr - _)_default_conf"
+          cmake -S cmake/${{ matrix.project }}/default --preset "$preset" --fresh \
+            -DPACK_REPO_PATH="$PACK_FOLDER" \
+            -DCMAKE_C_COMPILER="${{ steps.xc8.outputs.compiler-path }}/xc8-cc" \
+            -DCMAKE_ASM_COMPILER="${{ steps.xc8.outputs.compiler-path }}/xc8-cc"
+          cmake --build _build/${{ matrix.project }}/default --parallel
+          mkdir -p dist
+          cp "out/${{ matrix.project }}/default.hex" "dist/${{ matrix.project }}.hex"
+          cp "out/${{ matrix.project }}/default.elf" "dist/${{ matrix.project }}.elf"
+
+      # Packet MAC against the Python reference in tools/provision.py
+      - name: Host tests
+        if: matrix.project == 'mailbox'
+        run: make -C tests
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.project }}
+          path: firmware/${{ matrix.project }}/dist/
+          if-no-files-found: error
+
 
   hardware:
     runs-on: ubuntu-latest

@@ -1,0 +1,16 @@
+{
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "makefile.configureOnOpen": false,
+    "memory-inspector.debugTypes": [
+        "arm-debugger",
+        "embedded-debug",
+        "gdb",
+        "mplab-core-da"
+    ],
+    "cmake.sourceDirectory": "${workspaceFolder}/cmake/sensor-strip/default",
+    "mplab.project.workspace.addNewSourceFiles": "Always",
+    "mplab.clangd.compileCommandsDir": "${workspaceFolder}/_build/sensor-strip/default",
+    "mplab.clangd.arguments": [
+        "--header-insertion=never"
+    ]
+}

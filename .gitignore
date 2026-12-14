@@ -43,3 +43,6 @@ fp-info-cache
 
 # FreeCAD
 *.FCBak
+
+# Firmware identities (tools/provision.py)
+firmware/mailbox/keys/
